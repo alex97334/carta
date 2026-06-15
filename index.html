@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carta de Amor</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+       
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a0a2e 30%, #2d1b4e 60%, #1a0a2e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Playfair Display', serif;
+            overflow: hidden;
+            padding: 10px;
+            
+        }
+
+        /* Estrellas de fondo */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.8); }
+        }
+
+        /* Luna */
+        .moon {
+            position: fixed;
+            top: 5%;
+            right: 8%;
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle at 35% 35%, #fff8e7, #f5e6d3, #d4c4a8);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 40px rgba(255, 248, 231, 0.25),
+                0 0 80px rgba(255, 248, 231, 0.08);
+            z-index: 2;
+            animation: moonGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes moonGlow {
+            0%, 100% { box-shadow: 0 0 40px rgba(255, 248, 231, 0.25), 0 0 80px rgba(255, 248, 231, 0.08); }
+            50% { box-shadow: 0 0 60px rgba(255, 248, 231, 0.35), 0 0 100px rgba(255, 248, 231, 0.12); }
+        }
+
+        /* Contenedor principal */
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .title {
+            color: #ffd1dc;
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(1.6rem, 5vw, 2.5rem);
+            margin-bottom: 3px;
+            text-shadow: 0 0 25px rgba(255, 209, 220, 0.5);
+            opacity: 0;
+            animation: fadeInDown 2s ease forwards;
+        }
+
+        .subtitle {
+            color: #c9a0dc;
+            font-size: clamp(0.65rem, 2vw, 0.85rem);
+            font-style: italic;
+            margin-bottom: 15px;
+            opacity: 0;
+            animation: fadeInDown 2s ease 0.5s forwards;
+            letter-spacing: 3px;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Escena 3D */
+        .scene {
+            perspective: 1500px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 5px 0;
+            position: relative;
+        }
+
+        /* Carta */
+        .letter {
+            position: relative;
+            width: min(75vw, 300px);
+            height: min(45vw, 180px);
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            cursor: pointer;
+        }
+
+        .letter:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Sobre exterior */
+        .envelope-outer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #8b1c3a, #6b0f2e, #4a0a1f);
+            border-radius: 10px;
+            box-shadow: 
+                0 20px 50px rgba(0,0,0,0.6),
+                0 8px 15px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.08);
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .envelope-outer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(255,255,255,0.02) 10px,
+                    rgba(255,255,255,0.02) 20px
+                );
+        }
+
+        /* Patrón decorativo */
+        .envelope-pattern {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 60%;
+            border: 1px solid rgba(255, 209, 220, 0.15);
+            border-radius: 6px;
+            pointer-events: none;
+        }
+
+        .envelope-pattern::before,
+        .envelope-pattern::after {
+            content: '';
+            position: absolute;
+            border: 1px solid rgba(255, 209, 220, 0.1);
+            border-radius: 6px;
+        }
+
+        .envelope-pattern::before {
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+        }
+
+        .envelope-pattern::after {
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+        }
+
+        /* Solapa del sobre */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: linear-gradient(180deg, #9c1d42, #7b1535);
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            transform-origin: top center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 5;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .envelope-flap::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,209,220,0.3), transparent);
+        }
+
+        /* Parte inferior del sobre */
+        .envelope-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: linear-gradient(0deg, #5a0a22, #7b1535);
+            clip-path: polygon(0 100%, 50% 0, 100% 100%);
+            z-index: 2;
+        }
+
+        /* Lados del sobre */
+        .envelope-left {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(90deg, #7b1535, #8b1c3a);
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+            z-index: 2;
+        }
+
+        .envelope-right {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(-90deg, #7b1535, #8b1c3a);
+            clip-path: polygon(100% 0, 0 50%, 100% 100%);
+            z-index: 2;
+        }
+
+        /* Sello del sobre */
+        .seal {
+            position: absolute;
+            top: 42%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 42px;
+            height: 42px;
+            background: radial-gradient(circle at 35% 35%, #ffd700, #daa520, #b8860b);
+            border-radius: 50%;
+            z-index: 6;
+            box-shadow: 
+                0 4px 12px rgba(0,0,0,0.4),
+                inset 0 2px 5px rgba(255,255,255,0.4),
+                inset 0 -2px 5px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            transition: all 0.5s ease;
+        }
+
+        .seal::before {
+            content: '';
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border: 1.5px solid rgba(255,255,255,0.4);
+            border-radius: 50%;
+        }
+
+        .seal::after {
+            content: '';
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+        }
+
+        /* Nombre en el sobre */
+        .envelope-name {
+            position: absolute;
+            bottom: 12%;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 209, 220, 0.55);
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(0.8rem, 2.2vw, 1rem);
+            z-index: 3;
+            letter-spacing: 2px;
+            transition: opacity 0.4s ease;
+        }
+
+        /* ===== CARTA INTERIOR (inicialmente oculta) ===== */
+        .letter-paper {
+            
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: min(90vw, 400px);
+            max-height: 85vh;
+            background: linear-gradient(135deg, #fff9f0, #fff5e6, #fff0d9);
+            border-radius: 8px;
+            z-index: 100;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+            transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 30px 25px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Scrollbar bonita */
+        .letter-paper::-webkit-scrollbar {
+            width: 4px;
+        }
+        .letter-paper::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .letter-paper::-webkit-scrollbar-thumb {
+            background: rgba(139, 28, 58, 0.3);
+            border-radius: 2px;
+        }
+
+        /* Textura de papel */
+        .letter-paper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 24px,
+                    rgba(139, 90, 43, 0.03) 24px,
+                    rgba(139, 90, 43, 0.03) 25px
+                );
+            pointer-events: none;
+        }
+
+        /* Borde decorativo */
+        .letter-paper::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 1px solid rgba(139, 90, 43, 0.12);
+            border-radius: 5px;
+            pointer-events: none;
+        }
+
+        /* Texto de la carta */
+        .letter-text {
+            color: #5d4037;
+            font-size: clamp(0.85rem, 2.8vw, 1rem);
+            line-height: 1.8;
+            text-align: center;
+            max-width: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .letter-text .heart-deco {
+            font-size: clamp(2rem, 5vw, 2.5rem);
+            display: block;
+            margin-bottom: 15px;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .letter-text .salutation {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(1.4rem, 4vw, 1.8rem);
+            color: #8b1c3a;
+            margin-bottom: 15px;
+        }
+
+        .letter-text .body-text {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 20px;
+            text-align: justify;
+            text-align-last: center;
+        }
+
+        .letter-text .signature {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(1.2rem, 3.5vw, 1.5rem);
+            color: #8b1c3a;
+            margin-top: 20px;
+        }
+
+        .letter-text .date {
+            font-size: clamp(0.75rem, 2vw, 0.9rem);
+            color: #8d6e63;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* Línea decorativa */
+        .deco-line {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #8b1c3a, transparent);
+            margin: 12px auto;
+        }
+
+        /* Botón cerrar */
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 30px;
+            height: 30px;
+            background: rgba(139, 28, 58, 0.1);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            color: #8b1c3a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 101;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(139, 28, 58, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* ===== ESTADO ABIERTO ===== */
+        .letter.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .letter.open .seal {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+        }
+
+        .letter.open .envelope-name {
+            opacity: 0;
+        }
+
+        body.carta-abierta .letter-paper {
+            
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Overlay oscuro */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 99;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        body.carta-abierta .overlay {
+            opacity: 1;
+            pointer-events: all;
+            
+        }
+
+        /* Instrucción */
+        .hint {
+            color: #c9a0dc;
+            font-size: clamp(0.75rem, 2.2vw, 0.9rem);
+            margin-top: 25px;
+            opacity: 0.7;
+            animation: pulse 2.5s infinite;
+            letter-spacing: 2px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.9; }
+        }
+
+        /* Partículas de corazones */
+        .heart-particle {
+            position: fixed;
+            pointer-events: none;
+            animation: floatUp 5s ease-in-out forwards;
+            opacity: 0;
+            z-index: 1000;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.9; }
+            90% { opacity: 0.9; }
+            100% { transform: translateY(-250px) scale(1.2) rotate(15deg); opacity: 0; }
+        }
+
+        /* Brillo */
+        .glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120%;
+            height: 120%;
+            background: radial-gradient(circle, rgba(255,209,220,0.06) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            .letter-paper {
+                padding: 25px 18px;
+                width: 95vw;
+            }
+            .moon {
+                width: 35px;
+                height: 35px;
+                top: 3%;
+                right: 3%;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+
+<body>
+    <audio  autoplay loop src="creo.mp3" ></audio>
+
+</audio>
+    <!-- Overlay oscuro -->
+    <div class="overlay" id="overlay" onclick="cerrarCarta()"></div>
+
+    <!-- Estrellas -->
+    <div class="stars" id="stars"></div>
+
+    <!-- Luna -->
+    <div class="moon"></div>
+
+    <div class="container">
+        <h1 class="title">Para Ti</h1>
+        <p class="subtitle">con todo mi amor</p>
+
+        <div class="scene">
+            <div class="glow"></div>
+            <div class="letter" id="letter" onclick="abrirCarta()">
+                <!-- Sobre exterior -->
+                <div class="envelope-outer">
+                    <div class="envelope-pattern"></div>
+                </div>
+
+                <!-- Lados del sobre -->
+                <div class="envelope-left"></div>
+                <div class="envelope-right"></div>
+                <div class="envelope-bottom"></div>
+
+                <!-- Solapa del sobre -->
+                <div class="envelope-flap"></div>
+
+                <!-- Sello -->
+                <div class="seal">❤️</div>
+
+                <!-- Nombre en el sobre -->
+                <div class="envelope-name">Para Mi Amor</div>
+            </div>
+        </div>
+
+        <p class="hint">✨ Toca la carta para descubrir mi mensaje ✨</p>
+    </div>
+
+    <!-- Carta interior (separada del sobre, aparece centrada en pantalla) -->
+    <div class="letter-paper" id="letterPaper">
+        <button class="close-btn" onclick="cerrarCarta()">✕</button>
+        <div class="letter-text">
+            <span class="heart-deco">💕</span>
+            <p class="salutation">Mi Amor Eterno</p>
+            <div class="deco-line"></div>
+            <p class="body-text">
+                En este vasto universo de estrellas, tú eres la única luz 
+                que ilumina mi camino. Cada latido de mi corazón lleva tu nombre, 
+                cada suspiro es un poema dedicado a ti.
+                <br><br>
+                Eres el sueño del que nunca quiero despertar, 
+                la melodía que calma mi alma y la razón por la que 
+                creo en el amor verdadero.
+                <br><br>
+                No hay día que pase sin que piense en ti, 
+                no hay noche en la que no sueñe contigo. 
+                Eres mi presente, mi futuro y mi eternidad.
+            </p>
+            <div class="deco-line"></div>
+            <p class="signature">
+                Te amo con todo mi ser
+            </p>
+            <p class="date">Por siempre y para siempre ❤️</p>
+        </div>
+    </div>
+
+    <script>
+        // Crear estrellas
+        
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 200; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.setProperty('--duration', (2 + Math.random() * 3) + 's');
+            star.style.animationDelay = Math.random() * 3 + 's';
+            const size = Math.random() * 3 + 1;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            starsContainer.appendChild(star);
+        }
+
+        // Abrir carta
+        function abrirCarta() {
+            
+            const letter = document.getElementById('letter');
+            const body = document.body;
+
+            letter.classList.add('open');
+
+            setTimeout(() => {
+                body.classList.add('carta-abierta');
+            }, 300);
+
+            // Corazones flotantes
+            const emojis = ['❤️', '💖', '💕', '💗', '💓', '💝', '💘', '✨'];
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    createHeartParticle(emojis[i % emojis.length]);
+                }, i * 80);
+            }
+        }
+
+        // Cerrar carta
+        function cerrarCarta() {
+            const letter = document.getElementById('letter');
+            const body = document.body;
+
+            body.classList.remove('carta-abierta');
+
+            setTimeout(() => {
+                letter.classList.remove('open');
+            }, 200);
+        }
+
+        function createHeartParticle(emoji) {
+            const heart = document.createElement('div');
+            heart.className = 'heart-particle';
+            heart.innerHTML = emoji;
+            heart.style.left = (Math.random() * 60 + 20) + 'vw';
+            heart.style.top = (Math.random() * 20 + 50) + 'vh';
+            heart.style.animationDuration = (3 + Math.random() * 3) + 's';
+            heart.style.fontSize = (12 + Math.random() * 18) + 'px';
+            document.body.appendChild(heart);
+
+            setTimeout(() => heart.remove(), 6000);
+        }
+
+        // Corazones de fondo
+        setInterval(() => {
+            const heart = document.createElement('div');
+            heart.className = 'heart-particle';
+            heart.innerHTML = ['❤️', '💖', '💕', '✨', '🌟'][Math.floor(Math.random() * 5)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '100vh';
+            heart.style.animationDuration = (7 + Math.random() * 5) + 's';
+            heart.style.fontSize = (8 + Math.random() * 12) + 'px';
+            heart.style.position = 'fixed';
+            document.body.appendChild(heart);
+
+            setTimeout(() => heart.remove(), 12000);
+        }, 2000);
+    </script>
+</body>
+</html>
